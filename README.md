@@ -1,6 +1,6 @@
 # Case Problem: Power Shut-Off Prioritization
 
-I mapped out the plan for a model described below in response to a case study question. I may implement it one day but am sharing it to highlight an interesting optimization problem. The original question is paraphrased here.
+I mapped out the plan for a model described below in response to a case study question. I may implement it in code using synthetic data one day but am sharing it now to highlight an interesting optimization problem where two competing factors must be optimized for simultaneously. The original question is paraphrased here.
 
 A power company in a large city has customers who can pay their bills but don't. It wants to shut off power for those who will never pay. It wants to keep power on for customers who are late or forgetful but will eventually pay. Customers who truly can't afford to pay are covered by a donation fund and are out of scope. More customers qualify for shut-off each month than the company can handle. Workers must visit each site in person, and travel time takes up much of their capacity.
 
@@ -39,12 +39,6 @@ I would perform lasso regression to help find viable combinations of factors for
 
 The purpose of the SSO model will be to provide a solution to minimizing a cost function I'll describe in two parts: travel T and result R.
 
-
-
-
-
-
-
 $$
 T=\sum_{k} \sum_{i} \sum_{j} \left(c_m d_{ij} + c_h t_{ij}\right) y_{ijk}
 $$
@@ -77,43 +71,31 @@ $$\min C = T + R$$
 
 With this approach, we are able to take into account our level of certainty ($p_i$) and spatial constraints simultaneously to determine the optimal set of homes and order in which to shut them off. Next, we lay out the equations and inequalities to describe the necessary constraints.
 
-\bigskip
-
 For all homes, if the home is selected, it must be assigned exactly one technician. To do this, we have the following equation where 
 $z_{ik} \in \{0,1\}$ 
 represents whether or not technician $k$ was assigned to home $i$.
 
 $$\sum_k z_{ik} = x_i$$
 
-\bigskip
-
 Similarly, if the home was not selected, all arcs must be set to 0 for it. For all homes $i,j$ and techs $k$, we have
 
 $$y_{ijk} \le z_{ik}, y_{ijk} \le z_{jk}$$
-
-\bigskip
 
 We also must ensure that if a tech $k$ shuts off power at a home $i$, there is exactly one path $y$ that enters home $i$ and exactly one that leaves home $i$. For each technician $k$ and home $i$:
 
 $$\sum_j y_{ijk}=z_{ik}$$
 $$\sum_j y_{jik}=z_{ik}$$
 
-\bigskip
-
 The power company will have an office or building that techs originate from at the start of their day. To require this, we include the following constraint so the first path has $i=0$ and the last has $j=0$. In other words, they start and end at the office which will be stored as index $0$. For all technicians $k$, we have
 
 $$\sum_j y_{0jk}=1$$
 $$\sum_i y_{i0k}=1$$
-
-\bigskip
 
 For ethical and legal reasons, our techs cannot simply work 24/7. This would certainly be more complicated in reality but let's assume a 12 hour maximum work day for simplicity. We include a variable s to represent average service time that we would get from the company. For all techs $k$ on a given day, we have
 
 $$\sum_i \sum_j t_{ij}y_{ijk} + \sum_i s z_{ik} \le 12 $$
 
 Essentially, we are saying that the total time of all routes taken by the tech plus the total service time of all homes visited cannot exceed the daily limit of twelve.
-
-\bigskip
 
 To complete this model, I had to explore a concept not covered in this class: subtour elimination. I relied on information found on a wikipedia page covering the travelling salesman problem (https://en.wikipedia.org/wiki/Travelling_salesman_problem). The issue it addresses is a scenario where the optimization model builds a route that satisfies all constraints then, in this case, because there may be more time in the day for the tech to work, an additional route is created. Unfortunately, because our requirement of starting and stopping at the power company office is already satisfied, this additional route could start at any of the homes. In practice, this route would not exist. Below I lay out Miller-Tucker-Zemlin constraints which allow us to prevent this imaginary, disconnected cycle. For all techs $k$,
 
@@ -127,11 +109,7 @@ and for this to be true, we couldn't have visited home $j$ before home $i$ in th
 
 $$1 \le u_{ik} \le N$$
 
-\bigskip
-
 The data required for this model has been discussed to some degree as it was laid out. We covered the costs and benefits of false negatives/positives and true positives. The model assumes the average service time is constant across homes and that we could get an appropriate average from the company.
-
-\bigskip
 
 To better capture uncertainty of certain variables, I will rely on fitted probability distributions. This is the stochastic component of the SSO model. For example, the cost per mile $c_m$ is given by:
 
@@ -139,18 +117,12 @@ $$c_m = (1/mpg) * c_{gallon}$$
 
 We may know the fuel efficiency ($mpg$) of the company's fleet trucks with a high degree of certainty, but energy costs fluctuate quite a bit. I'd fit an appropriate distribution for gasoline prices and generate values from it for the $c_{gallon}$ variable. Similarly, we know the hourly rate of techs from the company, but perhaps there are other models to explore to predict the travel times $t_{ij}$. Taking the time of day into account could help tremendously in avoiding inefficient routes due to traffic. This could easily be its own separate project so I will leave it as a future potential improvement for now.
 
-\subsubsection*{Performance}
+# Performance
 
 Now that the model has been laid out, a reasonable next step would be to ask the question: does it work? There are a few ways I would go about evaluating performance. 
 
-\bigskip
-
 I would track the results through business KPIs and discussions with techs and customers. If something is violating common sense, it must be addressed. An example would be if a tech mentions that one home took twice as long to service as another. The model must be revised for something like this if it's common.
 
-\bigskip
-
 I would also track the inputs, confirming that the assumed values and probability distributions continue to reflect real life. If the city is growing, traffic congestion may be rising. Any additional model used to measure travel times should account for this. There's a temptation to build a great big model then set it and forget it but unfortunately, the rest of the world keeps changing.
-
-\bigskip
 
 I'd check the output of the model to make sure there are no errors in constraints or how it was specified in general. If our inputs and model specifications are correct, we should be getting optimal routes. Back testing would be performed to see how closely it reflects observed costs and the same testing could be run forward to check how well it continues to align. This would help alert us to any potential inputs or constraints diverging from reality. Some aspects like probability scores would need to be adjusted for testing.
