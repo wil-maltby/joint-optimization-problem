@@ -1,6 +1,6 @@
 # Case Problem: Power Shut-Off Prioritization
 
-<img class="full-width" src="img.png" alt="visualize">
+<img class="full-width" src="img.jpg" alt="visualize">
 
 I mapped out the plan for a model described below in response to a case study question. I may implement it in code using synthetic data one day but am sharing it now to highlight an interesting optimization problem where two competing factors must be optimized for simultaneously. The original question is paraphrased here.
 
