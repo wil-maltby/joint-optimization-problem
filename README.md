@@ -1,4 +1,4 @@
-# Case Problem: Power Shut-Off Prioritization
+# Utilities Case Study
 
 <img class="full-width" src="img.jpg" alt="visualize">
 
