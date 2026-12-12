@@ -1,5 +1,7 @@
 # Case Problem: Power Shut-Off Prioritization
 
+<img class="full-width" src="img.png" alt="visualize">
+
 I mapped out the plan for a model described below in response to a case study question. I may implement it in code using synthetic data one day but am sharing it now to highlight an interesting optimization problem where two competing factors must be optimized for simultaneously. The original question is paraphrased here.
 
 A power company in a large city has customers who can pay their bills but don't. It wants to shut off power for those who will never pay. It wants to keep power on for customers who are late or forgetful but will eventually pay. Customers who truly can't afford to pay are covered by a donation fund and are out of scope. More customers qualify for shut-off each month than the company can handle. Workers must visit each site in person, and travel time takes up much of their capacity.
